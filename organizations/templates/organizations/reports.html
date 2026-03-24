@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Звіти та Візуалізація</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .progress-bar { background: #eee; border-radius: 5px; width: 100px; height: 10px; }
+        .progress-fill { background: #27ae60; height: 100%; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Аналітичний звіт</h1>
+    <a href="{% url 'org_list' %}">← Назад до списку</a>
+
+    <div style="max-width: 800px; margin: 30px 0;">
+        <h3>Потужність організацій (кількість волонтерів)</h3>
+        <canvas id="volunteerChart"></canvas>
+    </div>
+
+    <h3>Деталізація зборів</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Назва збору</th>
+                <th>Організація</th>
+                <th>Ціль (грн)</th>
+                <th>Зібрано (грн)</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for donation in donations %}
+            <tr>
+                <td>{{ donation.title }}</td>
+                <td>{{ donation.organization.name }}</td>
+                <td>{{ donation.target_amount }}</td>
+                <td>{{ donation.current_amount }}</td>
+                <td>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {% widthratio donation.current_amount donation.target_amount 100 %}%"></div>
+                    </div>
+                    {% widthratio donation.current_amount donation.target_amount 100 %}%
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        // Передаємо дані з Django в JS
+        const labelsData = {{ labels|safe }};
+        const countsData = {{ volunteer_data|safe }};
+
+        const ctx = document.getElementById('volunteerChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labelsData,
+                datasets: [{
+                    label: 'Волонтери',
+                    data: countsData,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgb(54, 162, 235)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<h1>Ви впевнені, що хочете видалити збір "{{ donation.title }}"?</h1>
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit">Так, видалити</button>
+    <a href="{% url 'org_list' %}">Скасувати</a>
+</form>
