@@ -1,24 +1,21 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Organization, Donation
 from .forms import DonationForm
-from django.db.models import Q # Потрібно для складних пошукових запитів
+from django.db.models import Q
 
 def org_list(request):
-    # Отримуємо всі організації
     organizations = Organization.objects.all()
     
-    # 1. Фільтрація та Пошук
+    # Фільтрація та Пошук
     query = request.GET.get('search')
     if query:
-        # Шукаємо збори, де назва або опис містять текст запиту
-        # Q дозволяє шукати одночасно в кількох полях
         organizations = Organization.objects.filter(
             Q(donations__title__icontains=query) | 
             Q(donations__description__icontains=query) |
             Q(name__icontains=query)
         ).distinct()
 
-    # 2. Сортування
+    # Сортування
     sort = request.GET.get('sort')
     if sort == 'volunteers':
         organizations = organizations.order_by('-volunteer_count') # Від більшого до меншого
