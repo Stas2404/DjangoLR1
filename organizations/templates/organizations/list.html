@@ -62,6 +62,14 @@
             {% empty %}
                 <p>Ця організація поки не проводить зборів.</p>
             {% endfor %}
+            
+            <hr>
+            <h3>Активні проекти:</h3>
+            <ul>
+                {% for project in org.projects.all %}
+                    <li><strong>{{ project.title }}:</strong> {{ project.goal }}</li>
+                {% endfor %}
+            </ul>
 
             <hr>
             <h3>Інші ресурси:</h3>
